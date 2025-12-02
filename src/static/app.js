@@ -4,6 +4,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const signupForm = document.getElementById("signup-form");
   const messageDiv = document.getElementById("message");
 
+  // helper to escape HTML in participant strings
+  function escapeHtml(str = "") {
+    return String(str).replace(/[&<>"']/g, (m) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])
+    );
+  }
+
   // Function to fetch activities from API
   async function fetchActivities() {
     try {
@@ -13,18 +20,38 @@ document.addEventListener("DOMContentLoaded", () => {
       // Clear loading message
       activitiesList.innerHTML = "";
 
+      // Clear and reset activity select to avoid duplicate options on reload
+      activitySelect.innerHTML = '<option value="">-- Select an activity --</option>';
+
       // Populate activities list
       Object.entries(activities).forEach(([name, details]) => {
         const activityCard = document.createElement("div");
         activityCard.className = "activity-card";
 
-        const spotsLeft = details.max_participants - details.participants.length;
+        const participants = Array.isArray(details.participants) ? details.participants : [];
+        const spotsLeft = details.max_participants - participants.length;
+
+        // Build participants HTML (avatar + name/email)
+        let participantsHtml = `<div class="participants-section"><h5 class="participants-title">Participants</h5>`;
+        if (participants.length === 0) {
+          participantsHtml += `<p class="no-participants">No participants yet</p>`;
+        } else {
+          participantsHtml += `<ul class="participants-list">`;
+          participants.forEach((p) => {
+            const safe = escapeHtml(p);
+            const initial = escapeHtml(String(p).trim().charAt(0).toUpperCase() || "?");
+            participantsHtml += `<li class="participant-item"><span class="participant-avatar">${initial}</span><span class="participant-name">${safe}</span></li>`;
+          });
+          participantsHtml += `</ul>`;
+        }
+        participantsHtml += `</div>`;
 
         activityCard.innerHTML = `
-          <h4>${name}</h4>
-          <p>${details.description}</p>
-          <p><strong>Schedule:</strong> ${details.schedule}</p>
+          <h4>${escapeHtml(name)}</h4>
+          <p>${escapeHtml(details.description)}</p>
+          <p><strong>Schedule:</strong> ${escapeHtml(details.schedule)}</p>
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
+          ${participantsHtml}
         `;
 
         activitiesList.appendChild(activityCard);
