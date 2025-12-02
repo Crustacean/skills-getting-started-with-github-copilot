@@ -198,6 +198,26 @@ footer {
   word-break: break-word;
 }
 
+.participant-delete {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.participant-delete svg {
+  display: block;
+}
+
+.participant-delete:focus {
+  outline: 2px solid rgba(26,35,126,0.25);
+  border-radius: 4px;
+}
+
 .no-participants {
   color: #777;
   font-size: 13px;
